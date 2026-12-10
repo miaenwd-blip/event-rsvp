@@ -5,77 +5,191 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ลงทะเบียนเข้าร่วมงาน</title>
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <!-- นำเข้าฟอนต์ภาษาไทย Prompt -->
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
+    /* ตั้งค่าสีธีมงานตรงนี้ได้ง่ายๆ */
+    :root {
+      --primary-color: #c92a2a;      /* สีหลักของปุ่มและขอบ (ตัวอย่าง: สีแดงคริสต์มาส / ปรับเปลี่ยนได้) */
+      --primary-hover: #a61e1e;      /* สีตอนกดปุ่ม */
+      --bg-gradient: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%); /* สีพื้นหลัง */
+      --accent-bg: #fff5f5;          /* สีพื้นหลังกล่องรายละเอียดงาน */
+      --text-main: #212529;
+      --text-muted: #495057;
+    }
+
+    * { box-sizing: border-box; font-family: 'Prompt', sans-serif; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: #f4f6f8;
+      background: var(--bg-gradient);
       margin: 0;
-      padding: 20px;
+      padding: 16px;
       display: flex;
       justify-content: center;
       align-items: center;
       min-height: 100vh;
     }
+
     .card {
       background: #ffffff;
-      border-radius: 20px;
-      padding: 30px 24px;
+      border-radius: 24px;
       width: 100%;
-      max-width: 360px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+      max-width: 380px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.08);
+      overflow: hidden;
       text-align: center;
     }
+
+    /* ส่วนรูปภาพแบนเนอร์ด้านบน */
+    .banner {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      display: block;
+      background-color: #dee2e6;
+    }
+
+    .card-body {
+      padding: 0 24px 28px;
+      position: relative;
+    }
+
+    /* รูปโปรไฟล์ LINE ซ้อนทับขอบแบนเนอร์ */
     .avatar {
-      width: 84px;
-      height: 84px;
+      width: 82px;
+      height: 82px;
       border-radius: 50%;
       object-fit: cover;
-      border: 3px solid #06C755;
-      margin-bottom: 12px;
+      border: 4px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+      margin-top: -41px;
       background-color: #eee;
+      position: relative;
+      z-index: 2;
     }
-    h2 { margin: 0 0 6px; font-size: 20px; color: #111; }
-    p.event-detail { color: #666; font-size: 14px; margin-bottom: 24px; line-height: 1.5; }
-    .btn-group { display: flex; gap: 12px; }
+
+    .greeting {
+      font-size: 13px;
+      color: #868e96;
+      margin: 8px 0 2px;
+    }
+
+    h2#profile-name {
+      margin: 0 0 16px;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    /* กล่องรายละเอียดงาน */
+    .event-box {
+      background-color: var(--accent-bg);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 22px;
+      text-align: left;
+      border: 1px solid rgba(0,0,0,0.04);
+    }
+
+    .event-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--primary-color);
+      margin: 0 0 10px;
+      text-align: center;
+    }
+
+    .info-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+    .info-row:last-child { margin-bottom: 0; }
+    .info-icon { font-size: 15px; flex-shrink: 0; }
+
+    /* ปุ่มกด */
+    .btn-group { display: flex; gap: 10px; }
     button {
       flex: 1;
-      padding: 14px;
+      padding: 13px 10px;
       border: none;
-      border-radius: 12px;
-      font-size: 16px;
-      font-weight: bold;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 600;
       cursor: pointer;
-      transition: 0.2s;
+      transition: all 0.2s ease;
     }
-    .btn-join { background-color: #06C755; color: white; }
-    .btn-join:active { background-color: #05a847; }
-    .btn-decline { background-color: #f1f3f5; color: #495057; }
-    .btn-decline:active { background-color: #e9ecef; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    #status-msg { margin-top: 18px; font-size: 14px; font-weight: 500; color: #06C755; }
+    .btn-join {
+      background-color: var(--primary-color);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(201, 42, 42, 0.25);
+    }
+    .btn-join:active { background-color: var(--primary-hover); transform: scale(0.98); }
+
+    .btn-decline {
+      background-color: #f1f3f5;
+      color: #495057;
+    }
+    .btn-decline:active { background-color: #e9ecef; transform: scale(0.98); }
+
+    button:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+
+    #status-msg {
+      margin-top: 16px;
+      font-size: 13.5px;
+      font-weight: 500;
+      min-height: 20px;
+    }
   </style>
 </head>
 <body>
 
 <div class="card">
-  <img id="profile-img" class="avatar" src="https://via.placeholder.com/84" alt="Profile">
-  <h2 id="profile-name">กำลังโหลดข้อมูล LINE...</h2>
-  <p class="event-detail">
-    <strong>งานเลี้ยงสังสรรค์ประจำปี</strong><br>
-    กรุณากดยืนยันสิทธิ์การเข้าร่วมงานด้านล่าง
-  </p>
+  <!-- 1. เปลี่ยนลิงก์รูปภาพแบนเนอร์ตรง src="..." ได้เลย -->
+  <img class="banner" src="https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=800&q=80" alt="Event Banner">
 
-  <div class="btn-group">
-    <button id="btn-yes" class="btn-join" onclick="submitRSVP('เข้าร่วม')" disabled>เข้าร่วม</button>
-    <button id="btn-no" class="btn-decline" onclick="submitRSVP('ไม่เข้าร่วม')" disabled>ไม่เข้าร่วม</button>
+  <div class="card-body">
+    <img id="profile-img" class="avatar" src="https://via.placeholder.com/82" alt="Profile">
+    <div class="greeting">ยินดีต้อนรับ</div>
+    <h2 id="profile-name">กำลังโหลดข้อมูล LINE...</h2>
+
+    <!-- 2. แก้ไขรายละเอียดงานตรงนี้ -->
+    <div class="event-box">
+      <div class="event-title">🎉 งานเลี้ยงสังสรรค์ประจำปี 2026</div>
+      <div class="info-row">
+        <span class="info-icon">📅</span>
+        <span><strong>วันที่:</strong> วันศุกร์ที่ 25 ธันวาคม 2026</span>
+      </div>
+      <div class="info-row">
+        <span class="info-icon">⏰</span>
+        <span><strong>เวลา:</strong> 18:00 น. เป็นต้นไป</span>
+      </div>
+      <div class="info-row">
+        <span class="info-icon">📍</span>
+        <span><strong>สถานที่:</strong> ห้องจัดเลี้ยง ชั้น 2 โรงแรม...</span>
+      </div>
+      <div class="info-row">
+        <span class="info-icon">👗</span>
+        <span><strong>ธีมการแต่งกาย:</strong> สีแดง / สีเขียว / สีขาว</span>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button id="btn-yes" class="btn-join" onclick="submitRSVP('เข้าร่วม')" disabled>✓ เข้าร่วมงาน</button>
+      <button id="btn-no" class="btn-decline" onclick="submitRSVP('ไม่เข้าร่วม')" disabled>✕ ไม่สะดวก</button>
+    </div>
+
+    <div id="status-msg"></div>
   </div>
-
-  <div id="status-msg"></div>
 </div>
 
 <script>
-  const LIFF_ID = "2013099689-QXZfwgJm"; // <-- 1. ใส่ LIFF ID ของคุณ
-  const GAS_URL = "https://script.google.com/macros/s/AKfycbxXlI4JqbKFov-sdJIryy0hFWvXh1wtM6UJbII7qzU--kcdx0vzMWzeEEgFiS4QOEULAg/exec"; // <-- 2. ใส่ Web app URL จาก Apps Script
+  const LIFF_ID = "2013099689-QXZfwgJm";      // <-- ใส่ LIFF ID เดิมของคุณ
+  const GAS_URL = "https://script.google.com/macros/s/AKfycbxXlI4JqbKFov-sdJIryy0hFWvXh1wtM6UJbII7qzU--kcdx0vzMWzeEEgFiS4QOEULAg/exec";  // <-- ใส่ Web app URL เดิมของคุณ
 
   let userProfile = {};
 
@@ -101,7 +215,7 @@
   async function submitRSVP(status) {
     document.getElementById('btn-yes').disabled = true;
     document.getElementById('btn-no').disabled = true;
-    document.getElementById('status-msg').style.color = "#666";
+    document.getElementById('status-msg').style.color = "#868e96";
     document.getElementById('status-msg').innerText = "กำลังบันทึกข้อมูล...";
 
     const payload = {
@@ -119,11 +233,11 @@
         body: JSON.stringify(payload)
       });
 
-      document.getElementById('status-msg').style.color = "#06C755";
-      document.getElementById('status-msg').innerText = `✓ บันทึกข้อมูลเรียบร้อยแล้ว (${status})`;
+      document.getElementById('status-msg').style.color = "#2b8a3e";
+      document.getElementById('status-msg').innerText = `บันทึกสถานะ "${status}" เรียบร้อยแล้ว!`;
     } catch (err) {
-      document.getElementById('status-msg').style.color = "#e03131";
-      document.getElementById('status-msg').innerText = "บันทึกไม่สำเร็จ กรุณาลองใหม่";
+      document.getElementById('status-msg').style.color = "#c92a2a";
+      document.getElementById('status-msg').innerText = "บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง";
     } finally {
       document.getElementById('btn-yes').disabled = false;
       document.getElementById('btn-no').disabled = false;
